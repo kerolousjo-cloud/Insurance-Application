@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CarePath – Prototype</title>
+<style>
+:root{--bg:#f6f8f9;--card:#fff;--tx:#14262b;--mu:#5d7278;--ac:#0e7c86;--acx:#fff;--bd:#d9e2e5;--warn:#b42318;--warnbg:#fdecea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b1e;--card:#172629;--tx:#e6f0f2;--mu:#93aab0;--ac:#3fb6c1;--acx:#08181a;--bd:#2a3f43;--warn:#ff9b90;--warnbg:#3a1d1a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1b1e;--card:#172629;--tx:#e6f0f2;--mu:#93aab0;--ac:#3fb6c1;--acx:#08181a;--bd:#2a3f43;--warn:#ff9b90;--warnbg:#3a1d1a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}h2{font-size:17px;margin:0 0 8px}p{margin:4px 0}
+.mu{color:var(--mu);font-size:13px}
+nav{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+nav button,.b{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit}
+nav button.on,.b.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:10px 0}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
+.g{display:flex;flex-wrap:wrap;gap:8px}
+label.chip{border:1px solid var(--bd);border-radius:999px;padding:6px 12px;cursor:pointer;background:var(--card)}
+label.chip:has(input:checked){background:var(--ac);color:var(--acx);border-color:var(--ac)}
+label.chip input{display:none}
+input,select{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);width:100%;box-sizing:border-box;margin:4px 0 10px}
+.bar{height:8px;border-radius:4px;background:var(--bd);overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:480px}td,th{border-bottom:1px solid var(--bd);padding:8px;text-align:left;font-size:13px}
+.tag{font-size:12px;background:var(--bd);border-radius:6px;padding:2px 8px}
+</style></head><body><div class="w">
+<h1>CarePath <span class="tag">prototype · mock data</span></h1>
+<p class="mu">Symptoms → likely conditions → specialty → insurer → booking.</p>
+<nav id="nav"></nav><div id="app"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const CONDS=[
+{n:"Acute coronary syndrome",s:["Chest pain","Shortness of breath","Nausea"],sp:"Cardiology",red:1},
+{n:"Pulmonary embolism",s:["Chest pain","Shortness of breath"],sp:"Cardiology",red:1},
+{n:"Pneumonia",s:["Fever","Cough","Shortness of breath"],sp:"Pulmonology"},
+{n:"Influenza / viral URI",s:["Fever","Cough","Headache","Joint pain"],sp:"General Practice"},
+{n:"Migraine",s:["Headache","Nausea"],sp:"Neurology"},
+{n:"Gastroenteritis",s:["Abdominal pain","Nausea","Fever"],sp:"Gastroenterology"},
+{n:"Appendicitis",s:["Abdominal pain","Nausea","Fever"],sp:"General Surgery",red:1},
+{n:"Contact / allergic dermatitis",s:["Rash"],sp:"Dermatology"},
+{n:"Inflammatory arthritis",s:["Joint pain","Fever"],sp:"Rheumatology"}];
+const SYM=[...new Set(CONDS.flatMap(c=>c.s))];
+const INS=[{id:"Misr Care",p:[["Basic",900,"60%",5000,"Not covered"],["Plus",1700,"80%",15000,"Covered"],["Premier",2800,"90%",40000,"Covered"]]},
+{id:"Delta Health",p:[["Basic",800,"50%",4000,"Not covered"],["Plus",1500,"75%",12000,"Covered"],["Premier",2600,"90%",35000,"Covered"]]},
+{id:"Nile Shield",p:[["Basic",950,"65%",6000,"Covered"],["Plus",1800,"80%",18000,"Covered"],["Premier",3000,"95%",50000,"Covered"]]}];
+const DOCS=[{n:"Dr. Amira Hassan",sp:"Cardiology",ins:["Misr Care","Nile Shield"],pts:420},
+{n:"Dr. Karim Fouad",sp:"Cardiology",ins:["Delta Health"],pts:380},
+{n:"Dr. Salma Adel",sp:"Pulmonology",ins:["Misr Care","Delta Health"],pts:310},
+{n:"Dr. Omar Nabil",sp:"General Practice",ins:["Misr Care","Delta Health","Nile Shield"],pts:290},
+{n:"Dr. Laila Samir",sp:"Neurology",ins:["Nile Shield","Delta Health"],pts:350},
+{n:"Dr. Tarek Mansour",sp:"Gastroenterology",ins:["Misr Care","Nile Shield"],pts:330},
+{n:"Dr. Hana Youssef",sp:"General Surgery",ins:["Misr Care","Delta Health","Nile Shield"],pts:300},
+{n:"Dr. Nour Ezz",sp:"Dermatology",ins:["Delta Health","Nile Shield"],pts:340},
+{n:"Dr. Yara Said",sp:"Rheumatology",ins:["Misr Care","Delta Health"],pts:270}];
+const OFFERS=[["Nile Labs","Full blood panel","15% off for Misr Care members"],["ScanPoint Radiology","Chest X-ray","Same-day report, 10% off"],["CardioCheck Center","ECG + echo bundle","Bundle price for Delta Health members"],["Alpha Diagnostics","Abdominal ultrasound","Free results consultation"]];
+let S={tab:"Patient",step:0,sym:[],res:[],ins:null,doc:null,done:null};
+const TABS=["Patient","My insurance","Provider","Service center","Insurer","Directory","Plans & offers","Sign up"];
+function nav(){ $("#nav").innerHTML=TABS.map(t=>`<button class="${t==S.tab?"on":""}" onclick="S.tab='${t}';draw()">${t}</button>`).join("") }
+function analyze(){
+ const sel=S.sym; if(!sel.length)return;
+ S.res=CONDS.map(c=>{const m=c.s.filter(x=>sel.includes(x)).length;return{...c,sc:m/c.s.length*(m/sel.length)}}).filter(c=>c.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3);
+ if(!S.res.length)S.res=[{n:"Non-specific symptoms",sc:.3,sp:"General Practice"}];
+ const mx=S.res[0].sc;S.res.forEach(r=>r.pct=Math.round(r.sc/mx*100));S.step=1;draw()}
+function patient(){
+ if(S.step==0)return `<div class="c"><h2>1 · What are you experiencing?</h2><div class="g">${SYM.map(s=>`<label class="chip"><input type="checkbox" ${S.sym.includes(s)?"checked":""} onchange="tg('${s}')">${s}</label>`).join("")}</div><p><button class="b p" style="margin-top:12px" onclick="analyze()">Check symptoms</button></p></div>
+ <p class="mu">Prefer not to travel? You can choose a paid online video consultation before picking a doctor.</p><div class="warn">Demo logic only: simple keyword scoring, not a medical device. Call emergency services for severe chest pain, breathing difficulty or sudden weakness.</div>`;
+ if(S.step==1){const red=S.res.some(r=>r.red&&r.pct>=60);
+ return `${red?`<div class="warn"><b>Possible urgent condition.</b> Seek emergency care now rather than booking a routine visit.</div>`:""}
+ <div class="c"><h2>2 · Possible conditions</h2>${S.res.map(r=>`<div style="margin:10px 0"><div class="r"><b>${r.n}</b><span class="mu">relative likelihood ${r.pct}% · ${r.sp}</span></div><div class="bar"><i style="width:${r.pct}%"></i></div></div>`).join("")}
+ <p class="mu">Suggested specialty: <b>${S.res[0].sp}</b>. This is not a diagnosis.</p>
+ <button class="b p" onclick="S.step=2;draw()">Continue</button> <button class="b" onclick="S.step=0;draw()">Back</button></div>`}
+ if(S.step==2)return `<div class="c"><h2>3 · Choose your insurance company</h2><div class="g">${INS.map(i=>`<button class="b" onclick="S.ins='${i.id}';S.step=2.5;draw()">${i.id}</button>`).join("")}<button class="b" onclick="S.ins='Self-pay';S.step=2.5;draw()">Self-pay</button></div></div>`;
+ if(S.step==2.5){const ex=Math.min(...DOCS.filter(d=>d.sp==S.res[0].sp).map(d=>fee(d)));return `<div class="c"><h2>4 · How would you like to see the doctor?</h2><div class="g"><button class="b" style="flex:1;text-align:left;padding:14px" onclick="S.online=0;S.step=3;draw()"><b>In-clinic visit</b><div class="mu">${S.ins=="Self-pay"?"Pay at the clinic":"Covered by your "+S.ins+" plan"}</div></button><button class="b" style="flex:1;text-align:left;padding:14px" onclick="S.online=1;S.step=3;draw()"><b>Online video consultation</b><div class="mu">Paid by you · from ${ex} EGP</div></button></div><button class="b" style="margin-top:10px" onclick="S.step=2;draw()">Back</button></div>`}
+ if(S.step==3){const sp=S.res[0].sp;const l=DOCS.filter(d=>d.sp==sp&&(S.ins=="Self-pay"||d.ins.includes(S.ins))).sort((a,b)=>b.pts-a.pts);
+ return `<div class="c"><h2>5 · ${sp} doctors${S.ins!="Self-pay"?` accepting ${S.ins}`:""}</h2><div class="r" style="margin-bottom:6px"><span class="tag">${S.online?"Online video consultation":"In-clinic visit"}</span><button class="b" onclick="S.step=2.5;draw()">Change</button></div>${l.length?l.map(d=>`<div class="r" style="padding:8px 0;border-bottom:1px solid var(--bd)"><div><b>${d.n}</b><div class="mu">${d.ins.join(", ")}</div></div><button class="b p" onclick="S.doc='${d.n}';S.step=4;draw()">${S.online?`Online · ${fee(d)} EGP`:"Book visit"}</button></div>`).join(""):`<p>No match yet — try another insurer.</p>`}<button class="b" style="margin-top:10px" onclick="S.step=2.5;draw()">Back</button></div>`}
+ if(S.step==4)return `<div class="c"><h2>6 · ${S.online?"Online consultation with ":"Book with "}${S.doc}</h2><p class="mu">${S.ins} booking form</p>
+ <label>Full name<input id="f1"></label><label>Phone<input id="f2" type="tel"></label>${S.ins!="Self-pay"?`<label>Insurance member ID<input id="f3"></label>`:""}<label>Preferred date<input id="f4" type="date"></label><label>Time<select id="f5"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
+ ${S.online?`<label>Payment method<select id="f6"><option>Card</option><option>Mobile wallet</option><option>Fawry</option></select></label><p class="mu">Online video visits are paid by you directly and don’t use your plan points. Cancelled visits are refunded. Demo only: no payment is taken.</p>`:""}<button class="b p" onclick="book()">${S.online?`Pay ${fee(DOCS.find(d=>d.n==S.doc))} EGP &amp; book`:"Request consultation"}</button> <button class="b" onclick="S.step=3;draw()">Back</button></div>`;
+ return `<div class="c">${S.online?`<h2>Online consultation booked</h2><p>${S.paid} EGP paid to ${S.doc}. Find the “Join video call” button under My insurance › My appointments.</p>`:`<h2>Request sent</h2><p>${S.doc} (${S.ins}) will confirm your slot. Your symptom summary can be shared with the doctor.</p>`}<button class="b" onclick="S={tab:'Patient',step:0,sym:[],res:[],ins:null,doc:null};draw()">Start over</button></div>`}
+function tg(s){S.sym=S.sym.includes(s)?S.sym.filter(x=>x!=s):[...S.sym,s]}
+function providerOld(){return `<div class="c"><h2>Provider dashboard</h2><div class="r"><div><b>Dr. Amira Hassan</b><div class="mu">Cardiology · Misr Care, Nile Shield</div></div><span class="tag">420 visibility points</span></div>
+<p class="mu" style="margin-top:8px">Points that raise ranking: completed visits, patient ratings, fast replies, complete profile.</p></div>
+<div class="c"><h2>Recommend tests for a patient</h2><label>Patient<select><option>Request #2041 · chest pain</option><option>Request #2042 · palpitations</option></select></label>
+<label>Test<select><option>ECG</option><option>Echocardiogram</option><option>Lipid panel</option><option>Chest X-ray</option><option>CT angiography</option></select></label>
+<label>Clinical reason (required)<input placeholder="e.g. exertional chest pain, risk factors"></label>
+<button class="b p" onclick="alert('Recommendation sent. Patient will see nearby centers and offers.')">Send recommendation</button>
+<div class="warn">Design note: visibility points are not awarded for ordering tests. Rewarding orders can create conflicts of interest and may be restricted by law.</div></div>`}
+function insurerOld(){return `<div class="c"><h2>Insurer portal · Misr Care</h2><div class="r"><div><b>Network</b><div class="mu">Doctors registered: ${DOCS.filter(d=>d.ins.includes("Misr Care")).length}</div></div><div><b>Booking form</b><div class="mu">Custom URL per insurer</div></div></div></div>
+<div class="c"><h2>Manage plans</h2><div class="sc"><table><tr><th>Plan</th><th>Price / mo (EGP)</th><th>Coverage</th></tr>${INS[0].p.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td></tr>`).join("")}</table></div><p class="mu">Insurers add plans, approve providers and set the booking-form fields.</p></div>`}
+function plans(){return `<div class="c"><h2>Compare insurance plans</h2><div class="sc"><table><tr><th>Insurer</th><th>Plan</th><th>EGP / mo</th><th>Coverage</th><th>Annual limit</th><th>Radiology</th></tr>${INS.flatMap(i=>i.p.map(p=>`<tr><td>${i.id}</td><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3].toLocaleString()}</td><td>${p[4]}</td></tr>`)).join("")}</table></div><p class="mu">Sample figures, not real offers.</p></div>
+<div class="c"><h2>Offers from labs &amp; radiology centers</h2>${[...OFFERS].sort((a,b)=>(b[3]?1:0)-(a[3]?1:0)).map(o=>`<div style="padding:8px 0;border-bottom:1px solid var(--bd)"><b>${o[0]}</b>${o[3]?` <span class="tag">Promoted</span>`:""} · ${o[1]}<div class="mu">${o[2]}</div></div>`).join("")}</div>`}
+function signup(){const r=S.role||"Patient";const f={Patient:["Full name","Email","Date of birth","Insurance company (optional)"],Provider:["Full name","Medical license number","Specialty","Insurers you accept"],Insurer:["Company name","Regulatory license","Contact email","Booking-form URL"],"Service center":["Center name","Type (clinic / radiology / lab)","License number","Insurers you work with"]}[r];
+return `<div class="c"><h2>Sign up</h2><div class="g" style="margin-bottom:10px">${["Patient","Provider","Service center","Insurer"].map(x=>`<button class="b ${x==r?"p":""}" onclick="S.role='${x}';draw()">${x}</button>`).join("")}</div>${f.map(x=>`<label>${x}<input></label>`).join("")}<label>Password<input type="password"></label><button class="b p" onclick="alert('Demo only: nothing is saved.')">Create account</button>${r!="Patient"?`<p class="mu">Providers and insurers are verified before going live.</p>`:""}</div>`}
+const ME="Nile Labs",MYINS="Misr Care",PROMO={};
+const APPS=[{t:"Patient",n:"Mona Ali",i:"Misr Care",s:"Pending"},{t:"Provider",n:"Dr. Salma Adel",i:"Misr Care",s:"Pending"},{t:"Service center",n:"ScanPoint Radiology",i:"Misr Care",s:"Pending"},{t:"Service center",n:"Nile Labs",i:"Delta Health",s:"Accepted"}];
+const ROW='style="padding:8px 0;border-bottom:1px solid var(--bd)"';
+function ap(t,n,i){if(APPS.some(a=>a.t==t&&a.n==n&&a.i==i)){alert("You already applied to "+i);return}APPS.push({t,n,i,s:"Pending"});alert("Application sent to "+i);draw()}
+function dec(k,s){APPS[k].s=s;draw()}
+function addOffer(){const a=$("#o1").value.trim(),b=$("#o2").value.trim();if(!a||!b){alert("Enter the service and the offer");return}OFFERS.push([ME,a,b+" · "+$("#o3").value]);draw()}
+function promoC(){const m=OFFERS.filter(o=>o[0]==ME);if(!m.length){alert("Publish an offer first");return}m.forEach(o=>o[3]=true);draw()}
+function applyIns(){ap("Service center",ME,$("#o4").value)}
+function center(){const mine=APPS.filter(a=>a.n==ME),offs=OFFERS.filter(o=>o[0]==ME);
+return `<div class="c"><div class="r"><div><h2>Service center · ${ME}</h2><div class="mu">Lab · Cairo</div></div><span class="tag">${offs.some(o=>o[3])?"Promoted":"Standard listing"}</span></div></div>
+<div class="c"><h2>Publish an offer</h2><label>Service<input id="o1" placeholder="e.g. Thyroid panel"></label><label>Discount or offer<input id="o2" placeholder="e.g. 20% off this month"></label><label>Applies to<select id="o3"><option>All patients</option>${INS.map(i=>`<option>${i.id} members</option>`).join("")}</select></label><button class="b p" onclick="addOffer()">Publish offer</button>
+${offs.length?`<p class="mu" style="margin-top:10px">Your live offers</p>${offs.map(o=>`<div ${ROW}><b>${o[1]}</b> · ${o[2]}</div>`).join("")}`:""}</div>
+<div class="c"><h2>Reach more patients</h2><p class="mu">Promoted offers appear first in Plans &amp; offers with a visible “Promoted” label. Reach figures are mock.</p><div class="r"><span>Boost: 500 EGP · est. 800 extra views / week</span><button class="b p" onclick="promoC()">${offs.some(o=>o[3])?"Boost active":"Promote my offers"}</button></div></div>
+<div class="c"><h2>Insurance contracts</h2><div class="r"><select id="o4" style="flex:1;margin:0">${INS.map(i=>`<option>${i.id}</option>`).join("")}</select><button class="b p" onclick="applyIns()">Apply to network</button></div>${mine.map(a=>`<div ${ROW} class="r"><span>${a.i}</span><span class="tag">${a.s}</span></div>`).join("")}</div>`}
+function insurer(){const q=APPS.map((a,k)=>[a,k]).filter(([a])=>a.i==MYINS),pend=q.filter(([a])=>a.s=="Pending"),acc=q.filter(([a])=>a.s=="Accepted");
+return `<div class="c"><div class="r"><div><h2>Insurer portal · ${MYINS}</h2><div class="mu"><b>${pend.length}</b> pending · <b>${acc.length}</b> accepted applicants</div></div><span class="tag">${PROMO[MYINS]?"Promoted in directory":"Standard listing"}</span></div></div>
+<div class="c"><h2>Applicants</h2>${pend.length?pend.map(([a,k])=>`<div ${ROW} class="r"><div><b>${a.n}</b><div class="mu">${a.t}</div></div><div class="g"><button class="b p" onclick="dec(${k},'Accepted')">Accept</button><button class="b" onclick="dec(${k},'Declined')">Decline</button></div></div>`).join(""):`<p class="mu">No pending applications.</p>`}</div>
+<div class="c"><h2>Accepted members &amp; network</h2>${acc.length?acc.map(([a])=>`<div ${ROW}><b>${a.n}</b> <span class="tag">${a.t}</span></div>`).join(""):`<p class="mu">None yet.</p>`}</div>
+<div class="c"><h2>Reach more audience</h2><p class="mu">A promoted listing is shown first in the directory with a “Promoted” label. Mock feature.</p><button class="b p" onclick="PROMO[MYINS]=!PROMO[MYINS];draw()">${PROMO[MYINS]?"Stop promoting":"Promote my company"}</button></div>
+${ratingsCard()}<div class="c"><h2>Your plans</h2><div class="sc"><table><tr><th>Plan</th><th>EGP / mo</th><th>Coverage</th></tr>${INS[0].p.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td></tr>`).join("")}</table></div></div>`}
+function directory(){const l=[...INS].sort((a,b)=>(PROMO[b.id]?1:0)-(PROMO[a.id]?1:0));
+return `<div class="c"><h2>Insurance directory</h2><p class="mu">Join as a patient, or apply to a network as a provider or service center. Each insurer reviews applications.</p></div>`+l.map(i=>`<div class="c"><b>${i.id}</b> ${PROMO[i.id]?`<span class="tag">Promoted</span>`:""}<div class="mu">${i.p.length} plans from ${Math.min(...i.p.map(p=>p[1]))} EGP/mo · ${DOCS.filter(d=>d.ins.includes(i.id)).length} doctors</div><div class="g" style="margin-top:8px"><button class="b" onclick="ap('Patient','You (demo)','${i.id}')">Apply as patient</button><button class="b" onclick="ap('Provider','Dr. Amira Hassan','${i.id}')">Apply as provider</button><button class="b" onclick="ap('Service center',ME,'${i.id}')">Apply as service center</button></div></div>`).join("")+`<div class="c"><h2>Are you an insurer?</h2><button class="b p" onclick="S.role='Insurer';S.tab='Sign up';draw()">List your company</button></div>`}
+const PLAN={ins:"Misr Care",name:"Plus",id:"MC-204518",total:1000,cover:"80%",limit:"15,000 EGP"};
+const ME_PT="Mona Ali",ME_DR="Dr. Amira Hassan";
+const LEDGER=[["Oct 12","Dr. Omar Nabil · visit",40],["Oct 20","Nile Labs · blood panel",120],["Nov 1","ScanPoint · chest X-ray",180],["Nov 4","Dr. Amira Hassan · visit",60]];
+const APPT=[{id:1,pt:"Mona Ali",dr:ME_DR,when:"Nov 9 · 10:00",s:"Booked",pts:60},{id:2,pt:"Hossam Reda",dr:ME_DR,when:"Nov 9 · 11:30",s:"Booked",pts:60},{id:3,pt:"Mona Ali",dr:ME_DR,when:"Nov 4 · 09:00",s:"Completed",pts:60},{id:4,pt:"Sara Nabil",dr:ME_DR,when:"Nov 3 · 14:00",s:"Completed",pts:60,rated:true}];
+const REQS=[];
+const RATES=[{dr:ME_DR,i:"Misr Care",st:5},{dr:ME_DR,i:"Misr Care",st:4},{dr:"Dr. Salma Adel",i:"Misr Care",st:4},{dr:"Dr. Omar Nabil",i:"Misr Care",st:3}];
+const used=()=>LEDGER.reduce((a,l)=>a+l[2],0);
+const avgOf=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const fee=d=>Math.round(d.pts*0.6/10)*10;
+function book(){const d=$("#f4").value||"Date to be confirmed",t=$("#f5").value,o=S.online,f=o?fee(DOCS.find(x=>x.n==S.doc)):0;APPT.push({id:Date.now(),pt:ME_PT,dr:S.doc,when:d+" · "+t,s:"Booked",pts:o?0:60,online:o,fee:f});S.paid=f;S.step=5;draw()}
+function rate(id,n){const a=APPT.find(x=>x.id==id);a.rated=true;RATES.push({dr:a.dr,i:PLAN.ins,st:n});draw()}
+function apDo(id,s){const a=APPT.find(x=>x.id==id);if(s=="Completed"&&a.pt==ME_PT&&a.pts)LEDGER.push(["Today",a.dr+" · visit",a.pts]);if(s=="Refunded"&&a.pt==ME_PT&&a.pts)LEDGER.push(["Today","Refund · "+a.dr,-a.pts]);a.s=s=="Cancelled"?"Cancelled (refunded)":s;draw()}
+function sendReq(){const t={"Refer to specialist":"Referral","Lab work":"Lab","Radiology":"Radiology"}[$("#q1").value],d=$("#q3").value.trim(),r=$("#q4").value.trim();if(!d||!r){alert("Enter the details and the clinical reason");return}REQS.push({t,p:$("#q2").value,d,r});draw()}
+function ratingsCard(){const by={};RATES.filter(x=>x.i==MYINS).forEach(x=>{(by[x.dr]=by[x.dr]||[]).push(x.st)});const e=Object.entries(by);
+return `<div class="c"><h2>Provider ratings</h2>${e.length?e.map(([d,a])=>`<div ${ROW} class="r"><b>${d}</b><span>${"★".repeat(Math.round(avgOf(a)))} ${avgOf(a).toFixed(1)} <span class="mu">(${a.length})</span></span></div>`).join(""):`<p class="mu">No ratings yet.</p>`}<p class="mu">Ratings are left by patients after completed visits.</p></div>`}
+function myins(){const u=used(),left=PLAN.total-u,pc=Math.min(100,Math.round(u/PLAN.total*100)),mine=APPT.filter(a=>a.pt==ME_PT);
+return `<div class="c"><div class="r"><div><h2>My insurance</h2><div class="mu">${PLAN.ins} · ${PLAN.name} plan · ID ${PLAN.id}</div></div><span class="tag">${PLAN.cover} coverage</span></div>
+<div style="margin:12px 0"><div class="r"><b>${u} points used</b><span><b>${left}</b> left of ${PLAN.total}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>
+<p class="mu">Annual limit ${PLAN.limit}. Points are deducted when a visit, lab or scan is completed and returned if it’s refunded.</p></div>
+<div class="c"><h2>Points activity</h2>${LEDGER.slice().reverse().map(l=>`<div ${ROW} class="r"><span>${l[1]}<div class="mu">${l[0]}</div></span><b>${l[2]<0?"+"+(-l[2]):"−"+l[2]}</b></div>`).join("")}</div>
+<div class="c"><h2>My appointments</h2>${mine.map(a=>`<div ${ROW}><div class="r"><div><b>${a.dr}</b>${a.online?` <span class="tag">Online · ${a.fee} EGP paid</span>`:""}<div class="mu">${a.when}</div></div><span class="tag">${a.s}</span></div>${a.online&&a.s=="Booked"?`<div class="g" style="margin-top:6px"><button class="b p" onclick="alert('Demo: the video room would open here.')">Join video call</button></div>`:""}${a.s=="Completed"&&!a.rated?`<div class="g" style="margin-top:6px"><span class="mu">Rate this visit:</span>${[1,2,3,4,5].map(n=>`<button class="b" onclick="rate(${a.id},${n})">${n}★</button>`).join("")}</div>`:""}</div>`).join("")}</div>`}
+function provider(){const mine=APPT.filter(a=>a.dr==ME_DR),rs=RATES.filter(x=>x.dr==ME_DR).map(x=>x.st);
+return `<div class="c"><div class="r"><div><h2>Provider dashboard</h2><b>${ME_DR}</b><div class="mu">Cardiology · Misr Care, Nile Shield</div></div><div><span class="tag">★ ${rs.length?avgOf(rs).toFixed(1):"–"} (${rs.length})</span> <span class="tag">420 visibility points</span></div></div><p class="mu" style="margin-top:8px">Visibility points come from completed visits, ratings, fast replies and a complete profile. Ratings are shared with the insurance company.</p></div>
+<div class="c"><h2>Appointments</h2>${mine.map(a=>`<div ${ROW}><div class="r"><div><b>${a.pt}</b>${a.online?` <span class="tag">Online</span>`:""}<div class="mu">${a.when}</div></div><span class="tag">${a.s}</span></div>${a.s=="Booked"?`<div class="g" style="margin-top:6px"><button class="b p" onclick="apDo(${a.id},'Completed')">Mark completed</button><button class="b" onclick="apDo(${a.id},'Cancelled')">Cancel &amp; refund</button></div>`:a.s=="Completed"?`<div class="g" style="margin-top:6px"><button class="b" onclick="apDo(${a.id},'Refunded')">Refund</button></div>`:""}</div>`).join("")}</div>
+<div class="c"><h2>New request</h2><label>Type<select id="q1"><option>Refer to specialist</option><option>Lab work</option><option>Radiology</option></select></label><label>Patient<select id="q2">${[...new Set(mine.map(a=>a.pt))].map(p=>`<option>${p}</option>`).join("")}</select></label><label>Details<input id="q3" placeholder="e.g. Neurology / lipid panel / chest X-ray"></label><label>Clinical reason (required)<input id="q4" placeholder="e.g. exertional chest pain"></label><button class="b p" onclick="sendReq()">Send request</button>
+<div class="warn">Visibility points are not awarded for ordering tests, to avoid conflicts of interest.</div>${REQS.length?`<p class="mu" style="margin-top:10px">Sent requests</p>${REQS.map(r=>`<div ${ROW}><span class="tag">${r.t}</span> <b>${r.p}</b> · ${r.d}<div class="mu">${r.r}</div></div>`).join("")}`:""}</div>`}
+function draw(){nav();$("#app").innerHTML={Patient:patient,"My insurance":myins,Provider:provider,"Service center":center,Insurer:insurer,Directory:directory,"Plans & offers":plans,"Sign up":signup}[S.tab]();window.scrollTo(0,0)}
+draw();
+</script></body></html>
